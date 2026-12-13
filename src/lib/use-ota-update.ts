@@ -1,6 +1,6 @@
 import * as Updates from 'expo-updates';
 import { useEffect } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 /**
  * Di APK (bukan Expo Go / mode dev): cek update OTA saat app dibuka.
@@ -8,7 +8,8 @@ import { Alert } from 'react-native';
  */
 export function useOtaUpdate() {
   useEffect(() => {
-    if (__DEV__ || !Updates.isEnabled) return;
+    // Web tidak memakai OTA: versi baru datang dari deploy situs
+    if (__DEV__ || Platform.OS === 'web' || !Updates.isEnabled) return;
 
     (async () => {
       try {

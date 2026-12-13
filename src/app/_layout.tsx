@@ -17,6 +17,7 @@ import {
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
 } from '@expo-google-fonts/plus-jakarta-sans';
+import '@/lib/web-alert';
 import { AuthProvider, useAuth } from '@/lib/auth/auth-provider';
 import { useOtaUpdate } from '@/lib/use-ota-update';
 import { colors } from '@/theme';

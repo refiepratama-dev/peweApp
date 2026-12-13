@@ -4,16 +4,19 @@ import * as Haptics from 'expo-haptics';
 import * as Sharing from 'expo-sharing';
 import { FilePlus, FileText, MoreVertical, Share2 } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { PromptDialog } from '@/components/ui/prompt-dialog';
 import { useVault } from '@/lib/vault/vault-provider';
+import { openBytes, shareBytes } from '@/lib/web-file';
 import { colors, radius, shadow, spacing, typography } from '@/theme';
 import {
   deleteDocument,
+  documentFileName,
   formatSize,
   listDocuments,
   MAX_DOCUMENT_BYTES,
+  openDocumentBytes,
   openDocumentFile,
   renameDocument,
   uploadDocument,
@@ -87,16 +90,31 @@ export function DocumentsSection({ entryId }: { entryId: string }) {
       } catch (e) {
         failures.push(`${asset.name}: ${e instanceof Error ? e.message : 'gagal'}`);
       } finally {
-        // Salinan dari picker sudah tidak dibutuhkan
-        try {
-          new File(asset.uri).delete();
-        } catch {}
+        // Salinan dari picker sudah tidak dibutuhkan (web: tidak ada salinan di disk)
+        if (Platform.OS !== 'web') {
+          try {
+            new File(asset.uri).delete();
+          } catch {}
+        }
       }
       setUploading({ done: i + 1, total: assets.length });
     }
     setUploading(null);
     if (failures.length) Alert.alert('Sebagian gagal diunggah', failures.join('\n'));
     else Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  }
+
+  // Web: dekripsi di memori lalu buka / bagikan lewat browser
+  async function withBytes(doc: VaultDocument, action: (bytes: Uint8Array) => Promise<void> | void) {
+    if (!dataKey) return;
+    setBusyId(doc.id);
+    try {
+      await action(await openDocumentBytes(doc, dataKey));
+    } catch (e) {
+      Alert.alert('Gagal membuka dokumen', e instanceof Error ? e.message : 'Coba lagi');
+    } finally {
+      setBusyId(null);
+    }
   }
 
   async function withFile(doc: VaultDocument, action: (file: File) => Promise<void>) {
@@ -113,21 +131,25 @@ export function DocumentsSection({ entryId }: { entryId: string }) {
   }
 
   const share = (doc: VaultDocument) =>
-    withFile(doc, async (file) => {
-      if (!(await Sharing.isAvailableAsync())) throw new Error('Fitur bagikan tidak tersedia di perangkat ini');
-      await Sharing.shareAsync(file.uri, {
-        mimeType: doc.mime_type,
-        UTI: doc.mime_type === 'application/pdf' ? 'com.adobe.pdf' : undefined,
-        dialogTitle: `Bagikan ${doc.name}`,
-      });
-    });
+    Platform.OS === 'web'
+      ? withBytes(doc, (bytes) => shareBytes(bytes, documentFileName(doc), doc.mime_type))
+      : withFile(doc, async (file) => {
+          if (!(await Sharing.isAvailableAsync())) throw new Error('Fitur bagikan tidak tersedia di perangkat ini');
+          await Sharing.shareAsync(file.uri, {
+            mimeType: doc.mime_type,
+            UTI: doc.mime_type === 'application/pdf' ? 'com.adobe.pdf' : undefined,
+            dialogTitle: `Bagikan ${doc.name}`,
+          });
+        });
 
   const open = (doc: VaultDocument) =>
-    withFile(doc, async (file) => {
-      if (await File.canPreview(file)) await File.preview(file, { title: doc.name });
-      else
-        await Sharing.shareAsync(file.uri, { mimeType: doc.mime_type, UTI: 'com.adobe.pdf', dialogTitle: doc.name });
-    });
+    Platform.OS === 'web'
+      ? withBytes(doc, (bytes) => openBytes(bytes, documentFileName(doc), doc.mime_type))
+      : withFile(doc, async (file) => {
+          if (await File.canPreview(file)) await File.preview(file, { title: doc.name });
+          else
+            await Sharing.shareAsync(file.uri, { mimeType: doc.mime_type, UTI: 'com.adobe.pdf', dialogTitle: doc.name });
+        });
 
   function confirmDelete(doc: VaultDocument) {
     Alert.alert(`Hapus "${doc.name}"?`, 'Dokumen akan dihapus permanen.', [
