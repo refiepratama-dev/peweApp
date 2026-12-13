@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Plus, Settings2 } from 'lucide-react-native';
+import Plus from 'lucide-react-native/icons/plus';
+import Settings2 from 'lucide-react-native/icons/settings-2';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,

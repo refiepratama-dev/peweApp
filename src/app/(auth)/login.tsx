@@ -1,5 +1,7 @@
 import { Link } from 'expo-router';
-import { ArrowRight, Lock, Mail } from 'lucide-react-native';
+import ArrowRight from 'lucide-react-native/icons/arrow-right';
+import Lock from 'lucide-react-native/icons/lock';
+import Mail from 'lucide-react-native/icons/mail';
 import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { AuthShell } from '@/components/auth-shell';

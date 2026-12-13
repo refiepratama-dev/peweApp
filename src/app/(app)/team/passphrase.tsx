@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { KeyRound } from 'lucide-react-native';
+import KeyRound from 'lucide-react-native/icons/key-round';
 import { useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PassphraseStrength } from '@/components/passphrase-strength';

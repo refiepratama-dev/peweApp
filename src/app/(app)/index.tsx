@@ -1,7 +1,13 @@
 // Beranda: info tim, kategori, pencarian & daftar entry
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
-import { ChevronRight, Fingerprint, Lock, Plus, Search, Tag, UserRound } from 'lucide-react-native';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import Fingerprint from 'lucide-react-native/icons/fingerprint-pattern';
+import Lock from 'lucide-react-native/icons/lock';
+import Plus from 'lucide-react-native/icons/plus';
+import Search from 'lucide-react-native/icons/search';
+import Tag from 'lucide-react-native/icons/tag';
+import UserRound from 'lucide-react-native/icons/user-round';
 import { useCallback, useMemo, useState } from 'react';
 import {
   Alert,

@@ -1,4 +1,10 @@
-import { KeyRound, Link, Lock, Mail, StickyNote, Type, type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import KeyRound from 'lucide-react-native/icons/key-round';
+import Link from 'lucide-react-native/icons/link';
+import Lock from 'lucide-react-native/icons/lock';
+import Mail from 'lucide-react-native/icons/mail';
+import StickyNote from 'lucide-react-native/icons/sticky-note';
+import Type from 'lucide-react-native/icons/type';
 import type { KeyboardTypeOptions } from 'react-native';
 
 export type FieldType = 'text' | 'email' | 'password' | 'url' | 'key' | 'note';

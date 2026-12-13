@@ -1,4 +1,6 @@
-import { Check, Fingerprint, KeyRound } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Fingerprint from 'lucide-react-native/icons/fingerprint-pattern';
+import KeyRound from 'lucide-react-native/icons/key-round';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AuthShell } from '@/components/auth-shell';

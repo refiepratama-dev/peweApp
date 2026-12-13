@@ -1,48 +1,46 @@
-import {
-  BookOpenText,
-  Calendar,
-  Car,
-  Coffee,
-  Gamepad2,
-  Heart,
-  Hospital,
-  Landmark,
-  Music,
-  Package,
-  Plane,
-  Scissors,
-  Shirt,
-  Zap,
-  Briefcase,
-  Building2,
-  Camera,
-  GraduationCap,
-  HardDrive,
-  House,
-  Laptop,
-  Megaphone,
-  Monitor,
-  Receipt,
-  ShoppingCart,
-  Truck,
-  Utensils,
-  Wallet,
-  Wifi,
-  Cloud,
-  Code,
-  CreditCard,
-  Database,
-  Folder,
-  Globe,
-  KeyRound,
-  Mail,
-  Server,
-  Shield,
-  Smartphone,
-  Store,
-  Users,
-  type LucideIcon,
-} from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import BookOpenText from 'lucide-react-native/icons/book-open-text';
+import Calendar from 'lucide-react-native/icons/calendar';
+import Car from 'lucide-react-native/icons/car';
+import Coffee from 'lucide-react-native/icons/coffee';
+import Gamepad2 from 'lucide-react-native/icons/gamepad-2';
+import Heart from 'lucide-react-native/icons/heart';
+import Hospital from 'lucide-react-native/icons/hospital';
+import Landmark from 'lucide-react-native/icons/landmark';
+import Music from 'lucide-react-native/icons/eighth-notes';
+import Package from 'lucide-react-native/icons/package';
+import Plane from 'lucide-react-native/icons/plane';
+import Scissors from 'lucide-react-native/icons/scissors';
+import Shirt from 'lucide-react-native/icons/shirt';
+import Zap from 'lucide-react-native/icons/zap';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import Building2 from 'lucide-react-native/icons/building-complex';
+import Camera from 'lucide-react-native/icons/camera';
+import GraduationCap from 'lucide-react-native/icons/graduation-cap';
+import HardDrive from 'lucide-react-native/icons/hard-drive';
+import House from 'lucide-react-native/icons/house';
+import Laptop from 'lucide-react-native/icons/laptop';
+import Megaphone from 'lucide-react-native/icons/megaphone';
+import Monitor from 'lucide-react-native/icons/monitor';
+import Receipt from 'lucide-react-native/icons/receipt';
+import ShoppingCart from 'lucide-react-native/icons/shopping-cart';
+import Truck from 'lucide-react-native/icons/truck';
+import Utensils from 'lucide-react-native/icons/utensils';
+import Wallet from 'lucide-react-native/icons/wallet';
+import Wifi from 'lucide-react-native/icons/wifi';
+import Cloud from 'lucide-react-native/icons/cloud';
+import Code from 'lucide-react-native/icons/code';
+import CreditCard from 'lucide-react-native/icons/credit-card';
+import Database from 'lucide-react-native/icons/database';
+import Folder from 'lucide-react-native/icons/folder';
+import Globe from 'lucide-react-native/icons/globe';
+import KeyRound from 'lucide-react-native/icons/key-round';
+import Mail from 'lucide-react-native/icons/mail';
+import Server from 'lucide-react-native/icons/server';
+import Shield from 'lucide-react-native/icons/shield';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import Store from 'lucide-react-native/icons/store';
+import Users from 'lucide-react-native/icons/users';
 import { StyleSheet, View } from 'react-native';
 import { radius } from '@/theme';
 
