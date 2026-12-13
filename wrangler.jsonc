@@ -1,0 +1,11 @@
+// Cloudflare Worker yang hanya menyajikan file statis hasil "npx expo export -p web".
+// "single-page-application": semua URL yang tidak ada filenya dijawab dengan index.html,
+// supaya refresh di /entries/... tidak 404 (routing diurus Expo Router di browser).
+{
+  "name": "peweapp",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
