@@ -2,7 +2,6 @@ import { randomUUID } from 'expo-crypto';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { clearImageCache } from '@/features/images/images-api';
-import { removeMember } from '@/features/team/team-api';
 import { useAuth } from '@/lib/auth/auth-provider';
 import { vaultCrypto } from '@/lib/crypto';
 import { clearDecryptedFiles } from '@/lib/storage/decrypted-files';
@@ -27,7 +26,6 @@ type VaultContextValue = {
   dataKey: Uint8Array | null;
   biometricAvailable: boolean;
   biometricEnabled: boolean;
-  isOwner: boolean;
   refresh: () => Promise<void>;
   createWorkspace: (name: string, passphrase: string) => Promise<void>;
   /** remember = simpan kunci di HP ini supaya berikutnya cukup biometrik */
@@ -36,10 +34,8 @@ type VaultContextValue = {
   enableBiometric: () => Promise<void>;
   disableBiometric: () => Promise<void>;
   lock: () => void;
-  /** Owner: ganti passphrase tim. Data tidak perlu dienkripsi ulang (hanya kunci dibungkus ulang). */
+  /** Ganti passphrase vault. Data tidak perlu dienkripsi ulang (hanya kunci dibungkus ulang). */
   changePassphrase: (newPassphrase: string) => Promise<void>;
-  /** Anggota: keluar dari tim */
-  leaveWorkspace: () => Promise<void>;
   /** Hapus kunci tersimpan di HP ini lalu keluar akun */
   signOutAndForget: () => Promise<void>;
 };
@@ -180,15 +176,6 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     [workspace, dataKey],
   );
 
-  const leaveWorkspace = useCallback(async () => {
-    if (!workspace || !userId) return;
-    await removeMember(workspace.id, userId);
-    await clearDataKey(workspace.id);
-    clearImageCache();
-    clearDecryptedFiles();
-    await refresh();
-  }, [workspace, userId, refresh]);
-
   const signOutAndForget = useCallback(async () => {
     if (workspace) await clearDataKey(workspace.id);
     clearImageCache();
@@ -219,7 +206,6 @@ export function VaultProvider({ children }: { children: ReactNode }) {
         dataKey,
         biometricAvailable,
         biometricEnabled,
-        isOwner: !!workspace && workspace.created_by === userId,
         refresh,
         createWorkspace,
         unlock,
@@ -228,7 +214,6 @@ export function VaultProvider({ children }: { children: ReactNode }) {
         disableBiometric,
         lock,
         changePassphrase,
-        leaveWorkspace,
         signOutAndForget,
       }}
     >

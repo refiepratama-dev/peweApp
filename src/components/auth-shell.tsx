@@ -18,7 +18,7 @@ type AuthShellProps = {
 const enter = (delay: number) => FadeInDown.duration(450).delay(delay).easing(Easing.out(Easing.cubic));
 
 /**
- * Kerangka layar Login/Daftar.
+ * Kerangka layar Login / setup vault.
  * HP portrait: kartu hitam di atas, form di bawah.
  * Tablet / landscape lebar: kartu hitam di kiri, form di kanan.
  */
@@ -45,7 +45,7 @@ export function AuthShell({ title, subtitle, children, footer, heroText }: AuthS
                 <View style={styles.heroText}>
                   <Text style={[typography.display, { color: colors.textOnDark }]}>Pewe</Text>
                   <Text style={[typography.body, { color: colors.textOnDarkMuted }]}>
-                    {heroText ?? 'Simpan akun, password & key klien tim kamu, terenkripsi.'}
+                    {heroText ?? 'Vault pribadi untuk akun, password & key kamu, terenkripsi.'}
                   </Text>
                 </View>
               </LinearGradient>

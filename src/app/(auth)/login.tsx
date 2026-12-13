@@ -1,4 +1,3 @@
-import { Link } from 'expo-router';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import Lock from 'lucide-react-native/icons/lock';
 import Mail from 'lucide-react-native/icons/mail';
@@ -37,15 +36,7 @@ export default function LoginScreen() {
   return (
     <AuthShell
       title="Masuk"
-      subtitle="Masuk dengan akun tim kamu."
-      footer={
-        <Text style={[typography.body, { color: colors.textSecondary, textAlign: 'center' }]}>
-          Belum punya akun?{' '}
-          <Link href="/register" style={[typography.bodyMedium, { color: colors.textPrimary }]}>
-            Daftar
-          </Link>
-        </Text>
-      }
+      subtitle="Masuk ke vault pribadi kamu."
     >
       <View style={{ gap: 14 }}>
         <TextField

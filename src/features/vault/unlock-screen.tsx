@@ -11,7 +11,7 @@ import { isHardwareBiometric } from '@/lib/vault/key-storage';
 import { useVault } from '@/lib/vault/vault-provider';
 import { colors, radius, spacing, typography } from '@/theme';
 
-/** Vault terkunci: buka dengan biometrik (kalau aktif) atau passphrase tim */
+/** Vault terkunci: buka dengan biometrik (kalau aktif) atau passphrase */
 export function UnlockScreen() {
   const { workspace, unlock, unlockWithBiometric, biometricAvailable, biometricEnabled, signOutAndForget } =
     useVault();
@@ -46,8 +46,8 @@ export function UnlockScreen() {
   return (
     <AuthShell
       title="Buka vault"
-      subtitle={`Masukkan passphrase tim ${workspace?.name ?? ''}.`}
-      heroText="Vault terkunci. Data hanya bisa dibuka dengan passphrase tim."
+      subtitle="Masukkan passphrase vault kamu."
+      heroText="Vault terkunci. Data hanya bisa dibuka dengan passphrase kamu."
       footer={
         <Button title="Keluar akun" variant="ghost" onPress={signOutAndForget} />
       }
@@ -62,8 +62,8 @@ export function UnlockScreen() {
       )}
 
       <TextField
-        label="Passphrase tim"
-        placeholder="Passphrase tim kamu"
+        label="Passphrase"
+        placeholder="Passphrase vault kamu"
         icon={<KeyRound size={18} color={colors.textSecondary} />}
         value={passphrase}
         onChangeText={setPassphrase}

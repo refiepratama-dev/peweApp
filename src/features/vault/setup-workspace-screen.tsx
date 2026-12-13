@@ -1,8 +1,7 @@
 import KeyRound from 'lucide-react-native/icons/key-round';
-import RefreshCw from 'lucide-react-native/icons/refresh-cw';
-import Users from 'lucide-react-native/icons/users';
+import Lock from 'lucide-react-native/icons/lock';
 import { useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { AuthShell } from '@/components/auth-shell';
 import { PassphraseStrength } from '@/components/passphrase-strength';
 import { Button } from '@/components/ui/button';
@@ -10,15 +9,15 @@ import { TextField, type TextFieldRef } from '@/components/ui/text-field';
 import { useAuth } from '@/lib/auth/auth-provider';
 import { validatePassphrase } from '@/lib/crypto';
 import { useVault } from '@/lib/vault/vault-provider';
-import { colors, radius, shadow, spacing, typography } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
 
 type Errors = { name?: string; passphrase?: string; confirm?: string; form?: string };
 
-/** Muncul setelah login kalau user belum punya / belum diundang ke workspace mana pun */
+/** Muncul sekali setelah login pertama: buat vault pribadi + passphrase */
 export function SetupWorkspaceScreen() {
-  const { session, signOut } = useAuth();
-  const { createWorkspace, refresh } = useVault();
-  const [name, setName] = useState('');
+  const { signOut } = useAuth();
+  const { createWorkspace } = useVault();
+  const [name, setName] = useState('Vault pribadi');
   const [passphrase, setPassphrase] = useState('');
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<Errors>({});
@@ -28,7 +27,7 @@ export function SetupWorkspaceScreen() {
 
   function validate(): boolean {
     const next: Errors = {};
-    if (name.trim().length < 2) next.name = 'Nama tim minimal 2 karakter';
+    if (name.trim().length < 2) next.name = 'Nama vault minimal 2 karakter';
     const check = validatePassphrase(passphrase);
     if (!check.ok) next.passphrase = check.message;
     if (confirm !== passphrase) next.confirm = 'Konfirmasi passphrase tidak sama';
@@ -40,7 +39,7 @@ export function SetupWorkspaceScreen() {
     if (!validate()) return;
     Alert.alert(
       'Simpan passphrase ini baik-baik',
-      'Passphrase tidak bisa dipulihkan. Kalau lupa, semua data di vault tidak bisa dibuka, termasuk oleh owner. Bagikan langsung ke anggota tim, jangan lewat chat grup.',
+      'Passphrase tidak bisa dipulihkan. Kalau lupa, semua data di vault tidak bisa dibuka oleh siapa pun, termasuk kamu.',
       [
         { text: 'Batal', style: 'cancel' },
         { text: 'Sudah saya simpan', onPress: submit },
@@ -53,45 +52,23 @@ export function SetupWorkspaceScreen() {
     try {
       await createWorkspace(name.trim(), passphrase);
     } catch (e) {
-      setErrors({ form: e instanceof Error ? e.message : 'Gagal membuat tim' });
+      setErrors({ form: e instanceof Error ? e.message : 'Gagal membuat vault' });
       setLoading(false);
     }
   }
 
   return (
     <AuthShell
-      title="Buat tim"
-      subtitle="Satu tim = satu vault bersama dengan satu passphrase."
-      heroText="Passphrase tim mengunci semua data. Server tidak pernah tahu isinya."
-      footer={
-        <View style={[styles.joinCard, shadow.soft]}>
-          <View style={styles.joinHeader}>
-            <Users size={18} color={colors.textPrimary} />
-            <Text style={[typography.title, { color: colors.textPrimary }]}>Mau gabung tim yang sudah ada?</Text>
-          </View>
-          <Text style={[typography.caption, { color: colors.textSecondary }]}>
-            Minta owner tim menambahkan email{' '}
-            <Text style={[typography.label, { color: colors.textPrimary }]}>{session?.user.email}</Text>, lalu tap
-            Cek lagi.
-          </Text>
-          <View style={styles.joinActions}>
-            <Button
-              title="Cek lagi"
-              variant="secondary"
-              onPress={refresh}
-              icon={<RefreshCw size={16} color={colors.textPrimary} />}
-              style={styles.flex}
-            />
-            <Button title="Keluar" variant="ghost" onPress={signOut} style={styles.flex} />
-          </View>
-        </View>
-      }
+      title="Buat vault"
+      subtitle="Satu vault pribadi, dikunci dengan satu passphrase."
+      heroText="Passphrase mengunci semua data. Server tidak pernah tahu isinya."
+      footer={<Button title="Keluar akun" variant="ghost" onPress={signOut} />}
     >
       <View style={{ gap: 14 }}>
         <TextField
-          label="Nama tim"
-          placeholder="Contoh: Tim Refie Dev"
-          icon={<Users size={18} color={colors.textSecondary} />}
+          label="Nama vault"
+          placeholder="Contoh: Vault pribadi"
+          icon={<Lock size={18} color={colors.textSecondary} />}
           value={name}
           onChangeText={setName}
           error={errors.name}
@@ -102,7 +79,7 @@ export function SetupWorkspaceScreen() {
         <View style={{ gap: spacing.sm }}>
           <TextField
             ref={passRef}
-            label="Passphrase tim"
+            label="Passphrase"
             placeholder="Contoh: kopi pagi di palembang"
             icon={<KeyRound size={18} color={colors.textSecondary} />}
             value={passphrase}
@@ -132,19 +109,7 @@ export function SetupWorkspaceScreen() {
 
       {errors.form && <Text style={[typography.caption, { color: colors.danger }]}>{errors.form}</Text>}
 
-      <Button title={loading ? 'Membuat vault…' : 'Buat tim & vault'} loading={loading} onPress={handleCreate} />
+      <Button title={loading ? 'Membuat vault…' : 'Buat vault'} loading={loading} onPress={handleCreate} />
     </AuthShell>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  joinCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  joinHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  joinActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
-});

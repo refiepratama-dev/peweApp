@@ -1,4 +1,4 @@
-// Beranda: info tim, kategori, pencarian & daftar entry
+// Beranda: info vault, kategori, pencarian & daftar entry
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -49,7 +49,7 @@ function IconButton({ label, onPress, children }: { label: string; onPress: () =
 
 export default function Home() {
   const { session } = useAuth();
-  const { workspace, isOwner, lock, biometricAvailable, biometricEnabled, enableBiometric } = useVault();
+  const { workspace, lock, biometricAvailable, biometricEnabled, enableBiometric } = useVault();
   const { categories } = useCategories();
   const { width } = useWindowDimensions();
   const columns = width >= 900 ? 2 : 1;
@@ -116,27 +116,27 @@ export default function Home() {
       </Animated.View>
 
       <Animated.View entering={enter(60)}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Kelola tim" onPress={() => router.push('/team')}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Pengaturan vault" onPress={() => router.push('/profile')}>
           <LinearGradient
             colors={gradients.card.colors}
             start={gradients.card.start}
             end={gradients.card.end}
-            style={[styles.teamCard, shadow.strong]}
+            style={[styles.vaultCard, shadow.strong]}
           >
-            <View style={styles.teamTop}>
-              <Text style={[typography.label, { color: colors.textOnDarkMuted }]}>TIM</Text>
+            <View style={styles.vaultTop}>
+              <Text style={[typography.label, { color: colors.textOnDarkMuted }]}>VAULT</Text>
               <View style={styles.badge}>
-                <Text style={[typography.label, { color: colors.textOnDark }]}>{isOwner ? 'Owner' : 'Anggota'}</Text>
+                <Text style={[typography.label, { color: colors.textOnDark }]}>Pribadi</Text>
               </View>
             </View>
             <Text style={[typography.heading, { color: colors.textOnDark }]} numberOfLines={1}>
               {workspace?.name}
             </Text>
-            <View style={styles.teamBottom}>
+            <View style={styles.vaultBottom}>
               <Text style={[typography.caption, { color: colors.textOnDarkMuted, flex: 1 }]}>
                 {entries.length} entry · {categories.length} kategori
               </Text>
-              <Text style={[typography.label, { color: colors.textOnDark }]}>Kelola tim</Text>
+              <Text style={[typography.label, { color: colors.textOnDark }]}>Pengaturan</Text>
               <ChevronRight size={16} color={colors.textOnDark} />
             </View>
           </LinearGradient>
@@ -299,20 +299,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  teamCard: {
+  vaultCard: {
     borderRadius: radius.lg,
     padding: spacing.lg,
     gap: spacing.xs,
     minHeight: 140,
     justifyContent: 'flex-end',
   },
-  teamTop: {
+  vaultTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 'auto',
   },
-  teamBottom: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  vaultBottom: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   badge: {
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 4,

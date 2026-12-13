@@ -1,6 +1,8 @@
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
+import { router } from 'expo-router';
 import Fingerprint from 'lucide-react-native/icons/fingerprint-pattern';
+import KeyRound from 'lucide-react-native/icons/key-round';
 import Lock from 'lucide-react-native/icons/lock';
 import LogOut from 'lucide-react-native/icons/log-out';
 import Save from 'lucide-react-native/icons/save';
@@ -46,7 +48,6 @@ export default function ProfileScreen() {
   const { session } = useAuth();
   const {
     workspace,
-    isOwner,
     biometricAvailable,
     biometricEnabled,
     enableBiometric,
@@ -72,7 +73,7 @@ export default function ProfileScreen() {
     const trimmed = name.trim();
     if (trimmed.length < 2) return setNameError('Nama minimal 2 karakter');
     setSavingName(true);
-    // Sesi ikut diperbarui otomatis, jadi nama di beranda & daftar tim langsung berubah
+    // Sesi ikut diperbarui otomatis, jadi nama di beranda langsung berubah
     const { error } = await supabase.auth.updateUser({ data: { full_name: trimmed } });
     setSavingName(false);
     if (error) return setNameError(authErrorMessage(error));
@@ -111,7 +112,7 @@ export default function ProfileScreen() {
   function handleSignOut() {
     Alert.alert(
       'Keluar dari akun?',
-      'Kunci biometrik di HP ini ikut dihapus. Untuk masuk lagi perlu password akun & passphrase tim.',
+      'Kunci biometrik di HP ini ikut dihapus. Untuk masuk lagi perlu password akun & passphrase vault.',
       [
         { text: 'Batal', style: 'cancel' },
         { text: 'Keluar', style: 'destructive', onPress: signOutAndForget },
@@ -135,7 +136,7 @@ export default function ProfileScreen() {
                 {user?.email}
               </Text>
               <Text style={[typography.caption, { color: colors.textMuted }]} numberOfLines={1}>
-                {workspace?.name} · {isOwner ? 'Owner' : 'Anggota'}
+                {workspace?.name} · vault pribadi
               </Text>
             </View>
           </Animated.View>
@@ -166,7 +167,7 @@ export default function ProfileScreen() {
 
           <Section title="Password akun" delay={120}>
             <Text style={[typography.caption, { color: colors.textSecondary }]}>
-              Ini password untuk masuk akun, bukan passphrase tim.
+              Ini password untuk masuk akun, bukan passphrase vault.
             </Text>
             <TextField
               label="Password baru"
@@ -197,8 +198,14 @@ export default function ProfileScreen() {
             <Button title="Ganti password" variant="secondary" loading={savingPw} onPress={savePassword} />
           </Section>
 
-          {biometricAvailable && (
-            <Section title="Keamanan" delay={180}>
+          <Section title="Keamanan" delay={180}>
+            <Button
+              title="Ganti passphrase vault"
+              variant="secondary"
+              onPress={() => router.push('/passphrase')}
+              icon={<KeyRound size={18} color={colors.textPrimary} />}
+            />
+            {biometricAvailable && (
               <View style={styles.switchRow}>
                 <Fingerprint size={20} color={colors.textPrimary} />
                 <View style={{ flex: 1 }}>
@@ -214,8 +221,8 @@ export default function ProfileScreen() {
                   ios_backgroundColor={colors.border}
                 />
               </View>
-            </Section>
-          )}
+            )}
+          </Section>
 
           <Animated.View entering={enter(240)}>
             <Button

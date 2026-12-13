@@ -22,7 +22,7 @@ export function VaultGate({ children }: { children: ReactNode }) {
   if (status === 'error') {
     return (
       <View style={[styles.center, { gap: spacing.md, padding: spacing.xl }]}>
-        <Text style={[typography.subheading, { color: colors.textPrimary }]}>Gagal memuat tim</Text>
+        <Text style={[typography.subheading, { color: colors.textPrimary }]}>Gagal memuat vault</Text>
         <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center' }]}>{error}</Text>
         <Button title="Coba lagi" onPress={refresh} />
       </View>

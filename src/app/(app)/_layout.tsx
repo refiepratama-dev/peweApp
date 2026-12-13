@@ -32,7 +32,7 @@ export default function AppLayout() {
               }}
             />
             <Stack.Screen
-              name="team/passphrase"
+              name="passphrase"
               options={{
                 presentation: 'formSheet',
                 sheetAllowedDetents: [0.75, 1],

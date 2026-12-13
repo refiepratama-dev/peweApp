@@ -1,16 +1,19 @@
 -- =========================================================
--- Pewe — Skema Supabase (Tahap: database + RLS + storage)
--- Jalankan sekali di Supabase Dashboard → SQL Editor → Run
+-- Pewe — Skema Supabase (vault pribadi: database + RLS + storage)
+-- Untuk project Supabase BARU cukup jalankan file ini sekali di
+-- Supabase Dashboard → SQL Editor → Run. Folder migrations/ hanya untuk database lama.
+-- Mode pribadi: matikan pendaftaran di Authentication → Sign In / Providers
+-- ("Allow new users to sign up" = OFF), lalu buat akun sendiri di Authentication → Users → Add user.
 -- Catatan: kolom *_enc berisi data TERENKRIPSI dari HP (AES-GCM).
 -- Server tidak pernah menyimpan passphrase / kunci.
 -- =========================================================
 
--- ---------- 1. WORKSPACE (tim) ----------
+-- ---------- 1. WORKSPACE (vault) ----------
 create table public.workspaces (
   id          uuid primary key default gen_random_uuid(),
   name        text not null,
   kdf_salt    text not null,          -- salt untuk menurunkan kunci dari passphrase
-  wrapped_key text not null,          -- data key (DEK) terbungkus kunci dari passphrase tim
+  wrapped_key text not null,          -- data key (DEK) terbungkus kunci dari passphrase
   created_by  uuid not null default auth.uid() references auth.users(id),
   created_at  timestamptz not null default now()
 );
@@ -140,51 +143,12 @@ create trigger trg_workspace_owner
 after insert on public.workspaces
 for each row execute function public.add_creator_as_owner();
 
--- Owner menambah teman via email (teman harus sudah daftar akun di app)
-create or replace function public.add_member_by_email(ws uuid, member_email text)
-returns void language plpgsql security definer set search_path = public as $$
-declare uid uuid;
-begin
-  if not public.is_owner(ws) then
-    raise exception 'Hanya owner yang bisa menambah anggota';
-  end if;
-  select id into uid from auth.users where lower(email) = lower(member_email);
-  if uid is null then
-    raise exception 'Email belum terdaftar di aplikasi';
-  end if;
-  insert into public.workspace_members (workspace_id, user_id, role)
-  values (ws, uid, 'member')
-  on conflict do nothing;
-end;
-$$;
-
--- Daftar anggota tim (email & nama dari auth.users)
-create or replace function public.list_members(ws uuid)
-returns table (user_id uuid, email text, full_name text, role text, joined_at timestamptz)
-language plpgsql stable security definer set search_path = public as $$
-begin
-  if not public.is_member(ws) then
-    raise exception 'Bukan anggota tim ini';
-  end if;
-  return query
-    select m.user_id,
-           u.email::text,
-           coalesce(u.raw_user_meta_data ->> 'full_name', '')::text,
-           m.role,
-           m.joined_at
-    from public.workspace_members m
-    join auth.users u on u.id = m.user_id
-    where m.workspace_id = ws
-    order by (m.role = 'owner') desc, m.joined_at;
-end;
-$$;
-
--- Owner tidak boleh keluar / dikeluarkan (tim jadi tanpa owner)
+-- Owner tidak boleh dihapus dari workspace miliknya
 create or replace function public.prevent_owner_removal()
 returns trigger language plpgsql as $$
 begin
   if old.role = 'owner' and exists (select 1 from public.workspaces w where w.id = old.workspace_id) then
-    raise exception 'Owner tidak bisa keluar dari tim';
+    raise exception 'Owner tidak bisa dihapus dari vault';
   end if;
   return old;
 end;
@@ -218,16 +182,19 @@ alter table public.documents         enable row level security;
 
 -- Workspaces
 create policy ws_select on public.workspaces for select using (public.is_member(id));
-create policy ws_insert on public.workspaces for insert with check (created_by = auth.uid());
+-- Satu user hanya punya satu vault
+create policy ws_insert on public.workspaces for insert
+  with check (created_by = auth.uid()
+              and not exists (select 1 from public.workspaces w where w.created_by = auth.uid()));
 create policy ws_update on public.workspaces for update using (public.is_owner(id));
 create policy ws_delete on public.workspaces for delete using (public.is_owner(id));
 
 -- Anggota
 create policy wm_select on public.workspace_members for select using (public.is_member(workspace_id));
 create policy wm_delete on public.workspace_members for delete
-  using (public.is_owner(workspace_id) or user_id = auth.uid());   -- owner kick / keluar sendiri
+  using (false);   -- mode pribadi: anggota tidak dihapus dari app
 
--- Tabel data: semua anggota boleh CRUD
+-- Tabel data: pemilik vault boleh CRUD
 create policy cat_all on public.categories for all
   using (public.is_member(workspace_id)) with check (public.is_member(workspace_id));
 create policy ent_all on public.entries for all

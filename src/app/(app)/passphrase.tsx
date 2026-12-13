@@ -9,7 +9,7 @@ import { validatePassphrase } from '@/lib/crypto';
 import { useVault } from '@/lib/vault/vault-provider';
 import { colors, spacing, typography } from '@/theme';
 
-/** Owner mengganti passphrase tim (tampil sebagai sheet) */
+/** Ganti passphrase vault (tampil sebagai sheet) */
 export default function ChangePassphraseScreen() {
   const { changePassphrase } = useVault();
   const [passphrase, setPassphrase] = useState('');
@@ -28,7 +28,7 @@ export default function ChangePassphraseScreen() {
 
     Alert.alert(
       'Ganti passphrase?',
-      'Semua anggota harus memakai passphrase baru saat membuka vault di HP baru. HP yang sudah memakai biometrik tetap bisa membuka seperti biasa.',
+      'Passphrase lama tidak berlaku lagi. Perangkat yang sudah memakai biometrik tetap bisa membuka seperti biasa.',
       [
         { text: 'Batal', style: 'cancel' },
         {
@@ -38,7 +38,7 @@ export default function ChangePassphraseScreen() {
             try {
               await changePassphrase(passphrase);
               router.back();
-              Alert.alert('Passphrase diganti', 'Bagikan passphrase baru ke anggota tim secara langsung.');
+              Alert.alert('Passphrase diganti', 'Simpan passphrase baru baik-baik. Passphrase tidak bisa dipulihkan.');
             } catch (e) {
               setSaving(false);
               Alert.alert('Gagal mengganti', e instanceof Error ? e.message : 'Coba lagi');
