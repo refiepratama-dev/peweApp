@@ -1,5 +1,9 @@
 import { router, useFocusEffect } from 'expo-router';
-import { KeyRound, LogOut, Mail, UserMinus, UserPlus } from 'lucide-react-native';
+import KeyRound from 'lucide-react-native/icons/key-round';
+import LogOut from 'lucide-react-native/icons/log-out';
+import Mail from 'lucide-react-native/icons/mail';
+import UserMinus from 'lucide-react-native/icons/user-minus';
+import UserPlus from 'lucide-react-native/icons/user-plus';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';

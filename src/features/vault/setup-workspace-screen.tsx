@@ -1,4 +1,6 @@
-import { KeyRound, RefreshCw, Users } from 'lucide-react-native';
+import KeyRound from 'lucide-react-native/icons/key-round';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
+import Users from 'lucide-react-native/icons/users';
 import { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { AuthShell } from '@/components/auth-shell';

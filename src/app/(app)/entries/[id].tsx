@@ -1,5 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Pencil, Trash2 } from 'lucide-react-native';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Trash2 from 'lucide-react-native/icons/trash';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,

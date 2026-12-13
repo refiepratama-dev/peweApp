@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
-import { ImageOff, ImagePlus } from 'lucide-react-native';
+import ImageOff from 'lucide-react-native/icons/image-off';
+import ImagePlus from 'lucide-react-native/icons/image-plus';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';

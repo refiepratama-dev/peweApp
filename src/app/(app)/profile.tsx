@@ -1,6 +1,10 @@
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
-import { Fingerprint, Lock, LogOut, Save, User } from 'lucide-react-native';
+import Fingerprint from 'lucide-react-native/icons/fingerprint-pattern';
+import Lock from 'lucide-react-native/icons/lock';
+import LogOut from 'lucide-react-native/icons/log-out';
+import Save from 'lucide-react-native/icons/save';
+import User from 'lucide-react-native/icons/user';
 import { useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';

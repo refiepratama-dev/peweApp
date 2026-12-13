@@ -1,4 +1,6 @@
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react-native';
+import ArrowDown from 'lucide-react-native/icons/arrow-down';
+import ArrowUp from 'lucide-react-native/icons/arrow-up';
+import Trash2 from 'lucide-react-native/icons/trash';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { TextField } from '@/components/ui/text-field';
 import { colors, radius, shadow, spacing, typography } from '@/theme';
