@@ -1,6 +1,7 @@
 // Upload / download file terenkripsi ke bucket privat "vault" di Supabase Storage.
 import { File, Paths } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
+import { Platform } from 'react-native';
 import { vaultCrypto } from '@/lib/crypto';
 import { supabase } from '@/lib/supabase';
 
@@ -21,6 +22,13 @@ export async function uploadEncrypted(path: string, key: Uint8Array, data: Uint8
 export async function downloadDecrypted(path: string, key: Uint8Array): Promise<Uint8Array> {
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60);
   if (error || !data) throw new Error(error?.message ?? 'Gagal membuat link unduhan');
+
+  // Web: tidak ada file system, unduh langsung ke memori
+  if (Platform.OS === 'web') {
+    const res = await fetch(data.signedUrl);
+    if (!res.ok) throw new Error('Gagal mengunduh file');
+    return vaultCrypto.decryptBytes(key, new Uint8Array(await res.arrayBuffer()));
+  }
 
   const temp = new File(Paths.cache, `pewe-${randomUUID()}.enc`);
   try {

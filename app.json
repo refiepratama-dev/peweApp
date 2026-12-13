@@ -27,8 +27,17 @@
       ]
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Pewe",
+      "shortName": "Pewe",
+      "description": "Vault terenkripsi untuk catatan, gambar & dokumen.",
+      "lang": "id",
+      "themeColor": "#F2F2F4",
+      "backgroundColor": "#F2F2F4",
+      "display": "standalone",
+      "startUrl": "/",
+      "scope": "/"
     },
     "plugins": [
       "expo-router",

@@ -1,6 +1,7 @@
 // File hasil dekripsi yang perlu dibuka app lain (preview PDF / share) harus ada di disk.
 // Semuanya ditaruh di satu folder cache dan dihapus saat vault dikunci / keluar / app dibuka.
 import { Directory, File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
 
 const ROOT = 'pewe-open';
 
@@ -18,6 +19,8 @@ export async function writeDecryptedFile(id: string, fileName: string, bytes: Ui
 }
 
 export function clearDecryptedFiles() {
+  // Web tidak menulis file hasil dekripsi ke disk
+  if (Platform.OS === 'web') return;
   try {
     const dir = new Directory(Paths.cache, ROOT);
     if (dir.exists) dir.delete();

@@ -1,0 +1,16 @@
+{
+  "name": "Pewe",
+  "short_name": "Pewe",
+  "description": "Vault terenkripsi untuk catatan, gambar & dokumen.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#F2F2F4",
+  "background_color": "#F2F2F4",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

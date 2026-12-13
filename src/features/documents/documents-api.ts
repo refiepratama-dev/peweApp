@@ -1,9 +1,11 @@
 // Dokumen (PDF) per entry: dienkripsi di HP lalu disimpan di Storage.
 import { randomUUID } from 'expo-crypto';
 import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
 import { writeDecryptedFile } from '@/lib/storage/decrypted-files';
 import { downloadDecrypted, removeStored, uploadEncrypted } from '@/lib/storage/encrypted-storage';
 import { supabase } from '@/lib/supabase';
+import { readUriBytes } from '@/lib/web-file';
 
 export type VaultDocument = {
   id: string;
@@ -49,7 +51,7 @@ type UploadParams = {
 };
 
 export async function uploadDocument({ workspaceId, entryId, key, uri, name, mimeType, orderIndex }: UploadParams) {
-  const bytes = await new File(uri).bytes();
+  const bytes = Platform.OS === 'web' ? await readUriBytes(uri) : await new File(uri).bytes();
   if (bytes.length > MAX_DOCUMENT_BYTES) throw new Error(`Ukuran maksimal ${formatSize(MAX_DOCUMENT_BYTES)}`);
 
   const id = randomUUID();
@@ -74,11 +76,19 @@ export async function uploadDocument({ workspaceId, entryId, key, uri, name, mim
   return data;
 }
 
+/** Nama file dengan ekstensi .pdf (supaya app lain mengenali jenisnya) */
+export const documentFileName = (doc: VaultDocument) =>
+  /\.pdf$/i.test(doc.name) || doc.mime_type !== 'application/pdf' ? doc.name : `${doc.name}.pdf`;
+
+/** Dekripsi ke memori saja (dipakai di web, tanpa file sementara) */
+export async function openDocumentBytes(doc: VaultDocument, key: Uint8Array): Promise<Uint8Array> {
+  return downloadDecrypted(doc.storage_path, key);
+}
+
 /** Dekripsi ke file sementara (dengan nama asli) untuk dibuka / dibagikan */
 export async function openDocumentFile(doc: VaultDocument, key: Uint8Array): Promise<File> {
   const bytes = await downloadDecrypted(doc.storage_path, key);
-  const fileName = /\.pdf$/i.test(doc.name) || doc.mime_type !== 'application/pdf' ? doc.name : `${doc.name}.pdf`;
-  return writeDecryptedFile(doc.id, fileName, bytes);
+  return writeDecryptedFile(doc.id, documentFileName(doc), bytes);
 }
 
 export async function renameDocument(id: string, name: string) {
